@@ -1,4 +1,6 @@
 """Terrain and land cover on a case grid: Copernicus DEM (30 m, read over the network), ESA WorldCover (10 m, local tiles) and the forest-land mask."""
+from pathlib import Path
+
 import numpy as np
 import rasterio
 from rasterio.enums import Resampling
@@ -51,8 +53,8 @@ def read_landcover(grid: Grid, sub: int = 5) -> dict[str, np.ndarray]:
     ft = Affine(fine_res, 0, grid.x0, 0, -fine_res, grid.y0)
     for la in range(int(np.floor(s / 3)) * 3, int(np.floor(n / 3)) * 3 + 1, 3):
         for lo in range(int(np.floor(w / 3)) * 3, int(np.floor(e / 3)) * 3 + 1, 3):
-            f = config.WORLDCOVER_DIR / f"ESA_WorldCover_10m_2021_v200_{'N' if la >= 0 else 'S'}{abs(la):02d}{'E' if lo >= 0 else 'W'}{abs(lo):03d}_Map.tif"
-            if not f.exists():
+            f = f"{config.WORLDCOVER}/ESA_WorldCover_10m_2021_v200_{'N' if la >= 0 else 'S'}{abs(la):02d}{'E' if lo >= 0 else 'W'}{abs(lo):03d}_Map.tif"
+            if "://" not in f and not Path(f).exists():          # a URL that cannot be read raises: a fire is not scored with land cover silently missing
                 continue
             with rasterio.open(f) as ds:
                 tmp = np.zeros(fine.shape, np.uint8)

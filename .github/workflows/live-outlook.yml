@@ -1,0 +1,47 @@
+# Live spread outlook for the active fires of Karnataka and Tamil Nadu, posted to the dashboard. Off until the repository variable LIVE_OUTLOOK is "on".
+# Needs: a release "live-inputs" of this repository (live-static.tar.gz from scripts/67_live_static.py, with its hash committed as .github/live-static.sha256; the six fsn_*.pt checkpoints);
+# secrets FIRMS_MAP_KEY, SPREAD_INGEST_URL (https://<dashboard backend>/api/fire-spread/runs), SPREAD_INGEST_TOKEN.
+name: live-outlook
+on:
+  schedule:
+    - cron: "30 10,22 * * *"   # after the VIIRS passes and the near-real-time delay
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: live-outlook
+jobs:
+  outlook:
+    if: vars.LIVE_OUTLOOK == 'on'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      FS_DATASETS: ${{ github.workspace }}/live/static/datasets
+      FS_WORLDCOVER: https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: .github/live-requirements.txt
+      - run: pip install -r .github/live-requirements.txt
+      - name: Inputs (checksums are checked before anything is loaded)
+        run: |
+          mkdir -p live/static live/state live/models live/dl
+          gh release download live-inputs -D live/dl -p 'live-static.tar.gz' -p 'fsn_*.pt'
+          (cd live/dl && sha256sum -c "$GITHUB_WORKSPACE/.github/live-static.sha256")
+          cp live/dl/fsn_*.pt live/models/
+          (cd live/models && sha256sum -c "$GITHUB_WORKSPACE/.github/live-models.sha256")
+          tar -xzf live/dl/live-static.tar.gz -C live/static
+          gh release download forecast-state -R Terra-Watch/dashboard -p state.tar.gz -D live/dl
+          tar -xzf live/dl/state.tar.gz -C live/state
+          mkdir -p "$FS_DATASETS/dataset"
+          python -c "import numpy as np; np.save('$FS_DATASETS/dataset/forest_union_0p001.npy', np.load('live/state/forest_mask.npz')['mask'])"
+      - name: Score and post
+        env:
+          FIRMS_MAP_KEY: ${{ secrets.FIRMS_MAP_KEY }}
+          SPREAD_INGEST_URL: ${{ secrets.SPREAD_INGEST_URL }}
+          SPREAD_INGEST_TOKEN: ${{ secrets.SPREAD_INGEST_TOKEN }}
+        run: python scripts/68_live_outlook.py --state live/state --static live/static --models live/models --out live/out --post
