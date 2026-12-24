@@ -1,16 +1,27 @@
-# Fire spread outlook for India's forests
+![TerraWatch. A fire is burning. Where does it go next? The outlook for a fire near Bommaganahalli with the outline of what burned](docs/readme/banner.jpg)
 
-A satellite has just seen a fire. Which ground around it should a crew check first? This repository ranks the cells within 8 km by how likely they are to burn in the next one to two days, and checks the ranking against what burned in real fires.
+**A satellite has just seen a fire. Which ground around it should a crew check first?** This repository ranks the cells within 8 km by how likely they are to burn in the next one to two days, and then checks the ranking against what burned in 244 real fires.
 
-[Data card](docs/dataset.md) · [All results](docs/results.md) · [How the fires were chosen](docs/sampling-protocol.md) · [Notebooks](notebooks/) · [See it in the app](https://terra-watch-tawny.vercel.app)
+[Results](docs/results.md) · [Data card](docs/dataset.md) · [How the fires were chosen](docs/sampling-protocol.md) · [Notebooks](notebooks/) · [Run it](#run) · [See it in the app](https://terra-watch-tawny.vercel.app)
+
+<table>
+<tr>
+<td width="25%" valign="top"><h3>66% vs 52%</h3>of the burn caught by the top band, against the same area of nearest ground</td>
+<td width="25%" valign="top"><h3>171 of 244</h3>fires where the model beat nearest ground; it lost in 45 and tied in 28</td>
+<td width="25%" valign="top"><h3>0.80</h3>direction AUC, both in 2025 and in three states it had never seen</td>
+<td width="25%" valign="top"><h3>1 in 5</h3>fires where the top band held less than 30% of the burn</td>
+</tr>
+</table>
+
+## Four fires, one of them a miss
 
 ![Four fires of 2025 with the three bands of the outlook and the area that burned](docs/readme/four_fires.png)
 
 *Four fires of 2025, each 10 km across. Three were picked because the ranking matched well and one, in Odisha, because it did not. White ground near the start is left out of the ranking: it is within 0.5 km of the fire or had burned earlier in the year.*
 
-## How good is it?
+## Every test fire, not just the good ones
 
-![Each 2025 test fire as a dot: burned area caught by the model's top band against the nearest cells](docs/readme/every_fire.png)
+<img src="docs/readme/every_fire.png" alt="Each 2025 test fire as a dot: burned area caught by the model's top band against the nearest cells" width="620">
 
 *All 244 test fires of 2025 with at least ten burned cells. Larger dots are larger burns.*
 
@@ -20,7 +31,7 @@ The obvious rule is to check the nearest ground first. The top band covers about
 - In one fire out of five the band held less than 30% of the burn, often because the burn was larger than the band.
 - Only about a fifth of the band burned (median 19%). It is a place to start looking.
 
-### Comparing models
+### Is it only learning distance?
 
 ![Direction AUC of six models and two simple rules, on 2025 fires and in three unseen states](docs/readme/models.png)
 
@@ -63,17 +74,13 @@ The dataset has 2,930 cases from 2,499 fires in 25 states, January 2019 to April
 
 These fires were chosen partly by what happened next: they grew by the next look and left a mapped burn. A crew cannot know that in advance, and nothing here says how the outlook does on fires that die out.
 
-## Layout
+## Limits
 
-| Path | Content |
-|---|---|
-| `src/firespread/` | The library: config, viirs, forest, events, grid, rasters, weather, moisture, engine, cases, scoring, rank, imgmodels, live and more |
-| `scripts/` | Numbered stages `02` to `68`, run in order: events, pilot, environment, evaluation, learned models, dataset export and audit, training, outlook, live job. `scripts/cloud/` holds the cloud jobs |
-| `tests/` | Unit tests: events, grid, weather, scoring, engine, dataset, live |
-| `notebooks/` | The two explanatory notebooks, executed |
-| `docs/readme/` | The figures of this page and the script that draws them |
-| `docs/` | `dataset.md`, `results.md`, `sampling-protocol.md`, `dashboard-plan.md`, `live-image-scoring-plan.md` and the other plans |
-| `data/`, `release/` | Everything the scripts make (not tracked) |
+- The outlook says where, never when, and it is a ranking without probabilities.
+- The truth has pixels of 500 m and dates a burn only to the day. Skill in finer detail cannot be shown.
+- Burns nearby that are not connected to the fire count as unburned.
+- Wind is not used. The weather after the start came from archived forecasts; without it the score barely changes.
+- The models need at least three detections and were tested only on fires that kept growing.
 
 ## Run
 
@@ -120,12 +127,19 @@ The served outlook averages six gated U-Nets (three seeds on each of the two lab
 
 `.github/workflows/live-outlook.yml` scores the active fires of Karnataka and Tamil Nadu at 10:30 and 22:30 UTC and posts the result to the app. It runs `scripts/68_live_outlook.py` with inputs prepared by `67_live_static.py`; `66_live_parity.py` compares live inputs with the dataset. The job has run since 21 December 2026. No fire has qualified yet, so it has never scored a real one.
 
-## Limits
+<details>
+<summary><b>Layout of the repository</b></summary>
 
-- The outlook says where, never when, and it is a ranking without probabilities.
-- The truth has pixels of 500 m and dates a burn only to the day. Skill in finer detail cannot be shown.
-- Burns nearby that are not connected to the fire count as unburned.
-- Wind is not used. The weather after the start came from archived forecasts; without it the score barely changes.
-- The models need at least three detections and were tested only on fires that kept growing.
+| Path | Content |
+|---|---|
+| `src/firespread/` | The library: config, viirs, forest, events, grid, rasters, weather, moisture, engine, cases, scoring, rank, imgmodels, live and more |
+| `scripts/` | Numbered stages `02` to `68`, run in order: events, pilot, environment, evaluation, learned models, dataset export and audit, training, outlook, live job. `scripts/cloud/` holds the cloud jobs |
+| `tests/` | Unit tests: events, grid, weather, scoring, engine, dataset, live |
+| `notebooks/` | The two explanatory notebooks, executed |
+| `docs/readme/` | The figures of this page and the script that draws them |
+| `docs/` | `dataset.md`, `results.md`, `sampling-protocol.md`, `dashboard-plan.md`, `live-image-scoring-plan.md` and the other plans |
+| `data/`, `release/` | Everything the scripts make (not tracked) |
+
+</details>
 
 Code is MIT licensed. Part of [TerraWatch](https://github.com/Terra-Watch).
