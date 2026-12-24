@@ -34,3 +34,21 @@ keywords:
   - "simulation"
   - "machine learning"
 abstract: "Data, spread simulation engine and learned ranking models for forest fire spread in India."
+references:
+  - type: data
+    title: "Spread of forest fires in India: 2,930 cases with map layers, burned-area labels, model scores and code"
+    year: 2026
+    publisher:
+      name: "Zenodo"
+    doi: "10.5281/zenodo.25594857"
+    authors:
+      - family-names: "Kireeti"
+        given-names: "V."
+      - family-names: "Tejeswar"
+        given-names: "P."
+      - family-names: "Abhiram"
+        given-names: "N. A."
+      - family-names: "Joshitha"
+        given-names: "G."
+      - family-names: "Reddy"
+        given-names: "P. Gowtham"

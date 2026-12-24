@@ -2,7 +2,7 @@
 
 **A satellite has just seen a fire. Which ground around it should a crew check first?** This repository ranks the cells within 8 km by how likely they are to burn in the next one to two days, and then checks the ranking against what burned in 244 real fires.
 
-[Results](docs/results.md) · [Data card](docs/dataset.md) · [How the fires were chosen](docs/sampling-protocol.md) · [Notebooks](notebooks/) · [Run it](#run) · [See it in the app](https://terra-watch-tawny.vercel.app)
+[Results](docs/results.md) · [Data card](docs/dataset.md) · [Zenodo record](https://doi.org/10.5281/zenodo.25594857) · [How the fires were chosen](docs/sampling-protocol.md) · [Notebooks](notebooks/) · [Run it](#run) · [See it in the app](https://terra-watch-tawny.vercel.app)
 
 <table>
 <tr>
@@ -125,7 +125,7 @@ The served outlook averages six gated U-Nets (three seeds on each of the two lab
 
 ## Live outlook
 
-`.github/workflows/live-outlook.yml` scores the active fires of Karnataka and Tamil Nadu at 10:30 and 22:30 UTC and posts the result to the app. It runs `scripts/68_live_outlook.py` with inputs prepared by `67_live_static.py`; `66_live_parity.py` compares live inputs with the dataset. The job has run since 21 December 2026. No fire has qualified yet, so it has never scored a real one.
+`.github/workflows/live-outlook.yml` scores the active fires of Karnataka and Tamil Nadu twice a day and posts the result to the app. It is set for 10:30 and 22:30 UTC; GitHub usually starts it hours later. It runs `scripts/68_live_outlook.py` with inputs prepared by `67_live_static.py`; `66_live_parity.py` compares live inputs with the dataset. The job has run since 21 December 2026. No fire has qualified yet, so it has never scored a real one.
 
 <details>
 <summary><b>Layout of the repository</b></summary>
@@ -141,5 +141,9 @@ The served outlook averages six gated U-Nets (three seeds on each of the two lab
 | `data/`, `release/` | Everything the scripts make (not tracked) |
 
 </details>
+
+## Cite
+
+The data have their own record: *Spread of forest fires in India: 2,930 cases with map layers, burned-area labels, model scores and code*, Zenodo, 2026, [10.5281/zenodo.25594857](https://doi.org/10.5281/zenodo.25594857). On 24 December 2026 it held the code, the data dictionary and the audit; the map layers, labels, scores and saved models were not in it yet. For the code, use [`CITATION.cff`](CITATION.cff).
 
 Code is MIT licensed. Part of [TerraWatch](https://github.com/Terra-Watch).
